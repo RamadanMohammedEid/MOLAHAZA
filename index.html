@@ -148,8 +148,8 @@ main{padding-bottom:90px}
  <button class="sb" data-a="new" style="border:1px dashed rgba(255,255,255,.3)">＋ كشف جديد</button>
  <h2>أدوات</h2>
  <button class="sb" data-a="org">بيانات الجهة والتوقيعات</button>
- <button class="sb" data-a="imp">استيراد (Excel / نسخة احتياطية)</button>
- <button class="sb" data-a="bak">حفظ نسخة احتياطية</button>
+ <button class="sb" data-a="imp">📥 استيراد (نسخة كاملة / Excel)</button>
+ <button class="sb" data-a="bak">📦 تصدير نسخة كاملة</button>
  <button class="sb" data-a="theme">الوضع الليلي / النهاري</button>
  <input type="file" id="file" accept=".json,.xlsx" hidden>
  <input type="file" id="file2" accept=".xlsx" hidden>
@@ -189,6 +189,7 @@ main{padding-bottom:90px}
 </div>
 <dialog id="dp"><h3 style="margin-top:0">لصق أسماء المراقبين</h3><p style="color:var(--mute);margin-top:0">انسخ الجدول من Excel أو Word والصقه هنا. يتعرّف التطبيق تلقائيًا على الاسم وعدد الأيام والرقم القومي.</p><textarea id="pt"></textarea><div class="bar"><button class="btn p" data-a="pgo">إضافة للكشف</button><button class="btn" data-a="close">إلغاء</button></div></dialog>
 <dialog id="do"><h3 style="margin-top:0">بيانات الجهة والتوقيعات</h3><div class="fg" id="of"></div><button class="btn p" data-a="close">تم</button></dialog>
+<dialog id="dr"><h3 style="margin-top:0">استيراد نسخة كاملة</h3><p id="rs"></p><p style="color:var(--mute)">«استبدال الكل» يرجّع التطبيق زي النسخة بالظبط ويمسح الموجود حاليًا. «إضافة» تسيب الموجود وتضيف كشوف النسخة عليه.</p><div class="bar"><button class="btn p" data-a="rall">استبدال الكل</button><button class="btn" data-a="radd">إضافة للموجود</button><button class="btn" data-a="close">إلغاء</button></div></dialog>
 <dialog id="di"><h3 style="margin-top:0">استيراد من Excel</h3><p id="is"></p><label id="idw" style="display:none">عدد الأيام للصفوف التي ليس لها عدد أيام<input id="idays" type="number" min="0" value="25" style="width:100%;margin:3px 0 14px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg)"></label><div class="bar"><button class="btn p" data-a="igo">استيراد</button><button class="btn" data-a="close">إلغاء</button></div></dialog>
 <div id="toast"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
@@ -408,15 +409,29 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if(a==='org'){$('#of').innerHTML=Object.keys(OL).map(k=>`<label>${OL[k]}<input data-o="${k}" value="${esc(S.org[k])}"></label>`).join('')+`<label style="grid-column:1/-1">الدرجات العلمية (سطر لكل درجة بالشكل: الاختصار = الاسم الكامل)<textarea data-tt rows="8" style="width:100%;margin-top:3px;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--bg);direction:rtl">${esc(S.titles.map(x=>x.join(' = ')).join('\n'))}</textarea></label>`;$('#do').showModal()}
  else if(a==='theme'){const r=document.documentElement,d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.theme=d?'light':'dark'}
  else if(a==='imp')$('#file').click();
- else if(a==='bak')dl('نسخة-احتياطية-أعمال-الملاحظة.json',new Blob([JSON.stringify(S)],{type:'application/json'}));
+ else if(a==='bak')dl('نسخة-كاملة-أعمال-الملاحظة-'+new Date().toLocaleDateString('en-CA')+'.json',new Blob([JSON.stringify({app:'observation-app',v:2,at:new Date().toISOString(),data:S})],{type:'application/json'}));
+ else if((a==='rall'||a==='radd')&&pendB)restore(a==='rall');
  else if(/^(word|xlsx)/.test(a||'')){b.disabled=true;try{const s=cur(),all=a.endsWith('-all')||tab==='m',part=all?'all':tab;
    if(part==='v'&&!s.rows.length||part==='6'&&!s.s6.length){toast('أضف أسماء أولًا');return}
    if(part==='c'&&!hasCalc(s)){toast('أدخل بيان الطلاب أولًا');return}
    if(part==='all'&&!s.rows.length&&!s.s6.length&&!hasCalc(s)){toast('لا توجد بيانات للتصدير');return}
    await(a.startsWith('word')?wd:xl)(s,part)}catch(x){console.error(x);toast('تعذر إنشاء الملف: '+(x.message||x))}finally{b.disabled=false}}});
 
+let pendB=null;
+/* استرجاع نسخة كاملة: استبدال أو إضافة */
+function restore(all){const d=pendB;pendB=null;
+ try{const sheets=d.sheets.map(s=>norm(all?s:{...s,id:uid()}));
+  if(all)S={...d,org:{...ORG0,...d.org},titles:d.titles||TT0,sheets,cur:sheets.some(s=>s.id===d.cur)?d.cur:sheets[0].id};
+  else{S.sheets.push(...sheets);S.cur=sheets[0].id}
+  render();save();toast(all?'تم استرجاع النسخة بالكامل':'تمت إضافة '+sheets.length+' كشف')}
+ catch(x){console.error(x);toast('تعذر استيراد النسخة')}
+ $('#dr').close()}
+
 $('#file').onchange=async e=>{imode='';const f=e.target.files[0];e.target.value='';if(!f)return;
- try{if(/\.json$/i.test(f.name)){const j=JSON.parse(await f.text());if(j.org)S.org={...S.org,...j.org};const add=(j.sheets||[]).map(s=>norm({...s,id:uid()}));S.sheets.push(...add);if(add.length)S.cur=add[0].id;render();save();toast('تم استيراد '+add.length+' كشف');return}
+ try{if(/\.json$/i.test(f.name)){const j=JSON.parse((await f.text()).replace(/^\uFEFF/,'')),d=j.data||j;
+   if(!Array.isArray(d.sheets)||!d.sheets.length){toast('الملف ليس نسخة من هذا التطبيق');return}
+   pendB=d;const nm=d.sheets.reduce((x,s)=>x+(s.rows||[]).length+(s.s6||[]).length,0);
+   $('#rs').textContent='النسخة فيها '+d.sheets.length+' كشف و'+nm+' اسم'+(j.at?' — بتاريخ '+new Date(j.at).toLocaleDateString('ar-EG'):'')+'.';$('#dr').showModal();return}
  else{const wb=new ExcelJS.Workbook();await wb.xlsx.load(await f.arrayBuffer());pend=[];wb.worksheets.forEach(ws=>{if(/^حساب أيام الملاحظة/.test(ws.name))return;const rows=readSheet(ws);if(rows.length)pend.push({name:ws.name,rows})});
   if(!pend.length){toast('لم أجد أسماء في الملف');return}
   const tt=pend.reduce((a,p)=>a+p.rows.length,0),nd=pend.reduce((a,p)=>a+p.rows.filter(r=>r.d==null).length,0);
@@ -569,7 +584,7 @@ const U=[];
 const ud=()=>{const b=q1('#un');if(b)b.disabled=!U.length};
 const snap=()=>{const j=JSON.stringify(S);if(U[U.length-1]!==j){U.push(j);if(U.length>30)U.shift()}ud()};
 const undo=()=>{if(!U.length){toast('لا يوجد ما يُتراجع عنه');return}S=JSON.parse(U.pop());if(!S.sheets.find(x=>x.id===S.cur))S.cur=S.sheets[0].id;render();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}ud();toast('↶ تم التراجع')};
-const DA=['dedupe','zero6','dist','delsheet','ld','lx','pgo','igo','new','dup'];
+const DA=['rall','radd','dedupe','zero6','dist','delsheet','ld','lx','pgo','igo','new','dup'];
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&(b.dataset.del!==undefined||DA.includes(b.dataset.a)))snap()},true);
 document.addEventListener('change',e=>{if(e.target.id==='srt')snap()},true);
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();undo()}});

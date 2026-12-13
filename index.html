@@ -458,7 +458,7 @@ async function xl(s,part){const o=S.org,hc=hasCalc(s),k=s.calc;
   const ws=wb.addWorksheet(wsName.replace(/[\\/?*\[\]:]/g,'-').slice(0,31)||'كشف',{views:[{rightToLeft:true,showGridLines:false,state:'frozen',ySplit:m?9:8}],pageSetup:ps()});
   head(ws,C.map(c=>c.x),t[0],t[1]);
   let hr=8;if(m){hr=9;mg(ws,8,1,8,2,'قيمة اليوم (ج.م) / نسبة الاستقطاع %',F(1,10,'FF6B7494'));ws.getCell(8,3).value=+sh.rate||0;ws.getCell(8,4).value=+sh.tax||0;[3,4].forEach(c=>{const z=ws.getCell(8,c);z.font=F(1);z.alignment=CE;z.border=B;z.fill=fl('FFFBE9CC')})}
-  C.forEach((c,i)=>{const z=ws.getCell(hr,i+1);z.value=c.h;z.font=F(1,12,'FFFFFFFF');z.alignment=CE;z.border=B;z.fill=fl(NAVY)});ws.getRow(hr).height=26;
+  C.forEach((c,i)=>{const z=ws.getCell(hr,i+1);z.value=c.h;z.font=F(1,12,'FF000000');z.alignment=CE;z.border=B;z.fill=fl('FFE7E7E7')});ws.getRow(hr).height=26;
   const r0=hr+1,fN=sh.rows.length;
   sh.rows.forEach((r,i)=>{const n=r0+i,cl=calc(sh,r),bad=idErr(r.i);C.forEach((c,j)=>{const z=ws.getCell(n,j+1),q=c.k;
    z.value=q==='#'?i+(+sh.start||1):q==='n'?full(r):q==='p'?(+r.p||0):q==='d'?(+r.d||0):q==='i'?String(r.i||''):q==='a'?{formula:`${Lt(ix('d'))}${n}*$C$8`,result:cl[0]}:{formula:`${Lt(ix('a'))}${n}*(1-$D$8/100)`,result:cl[1]};
@@ -471,8 +471,8 @@ async function xl(s,part){const o=S.org,hc=hasCalc(s),k=s.calc;
  const addCalc=()=>{const R=cc(s),c2=wb.addWorksheet('حساب أيام الملاحظة',{views:[{rightToLeft:true,showGridLines:false}],pageSetup:ps()});
   head(c2,[36,12,13,12,14,12,16],'بيان بأعداد الطلاب المقرر عليهم امتحان '+s.exam+' ( '+s.sys+' )','للعام الجامعى '+s.year);
   let r=9;const lt=[],fn=k.rm==='ceil'?'ROUNDUP':k.rm==='floor'?'ROUNDDOWN':'ROUND',rf=k.rp==='ceil'?'ROUNDUP':k.rp==='floor'?'ROUNDDOWN':'ROUND';
-  R.L.forEach((l,li)=>{const lv=k.lv[li];mg(c2,r,1,r,7,lv.n,F(1,12,'FFFFFFFF')).fill=fl('FF2B4A9B');r++;
-   ['القسم','عدد الطلاب','الطلاب باللجنة','عدد اللجان','الملاحظون ('+k.oc+' لكل لجنة)','عدد المواد','جملة الملاحظة'].forEach((x,i)=>{const z=c2.getCell(r,i+1);z.value=x;z.font=F(1,11,NAVY);z.alignment=CE;z.border=B;z.fill=fl('FFE4E9F7')});c2.getRow(r).height=32;r++;const a=r;
+  R.L.forEach((l,li)=>{const lv=k.lv[li];mg(c2,r,1,r,7,lv.n,F(1,12,'FF000000')).fill=fl('FFD9D9D9');r++;
+   ['القسم','عدد الطلاب','الطلاب باللجنة','عدد اللجان','الملاحظون ('+k.oc+' لكل لجنة)','عدد المواد','جملة الملاحظة'].forEach((x,i)=>{const z=c2.getCell(r,i+1);z.value=x;z.font=F(1,11,'FF000000');z.alignment=CE;z.border=B;z.fill=fl('FFEFEFEF')});c2.getRow(r).height=32;r++;const a=r;
    lv.rows.forEach((x,ri)=>{const q=l.rows[ri],pc=+x.pc||+k.pc||1,v=[x.g||'',+x.s||0,pc,x.c==null||x.c===''?{formula:`${fn}(B${r}/C${r},0)`,result:q.c}:+x.c,{formula:`D${r}*${k.oc}`,result:q.ob},+x.m||0,{formula:`E${r}*F${r}`,result:q.t}];
     v.forEach((val,i)=>{const z=c2.getCell(r,i+1);z.value=val;z.font=F();z.alignment=CE;z.border=B});r++});
    mg(c2,r,1,r,6,'إجمالي '+lv.n,F(1,12));c2.getCell(r,7).value={formula:lv.rows.length?`SUM(G${a}:G${r-1})`:'0',result:l.t};
@@ -504,36 +504,54 @@ async function wd(s,part){const D=docx,o=S.org,W=10600,NAVY='17317A',hc=hasCalc(
  const LN={style:D.BorderStyle.SINGLE,size:4,color:'B8C0DA'},BB={top:LN,bottom:LN,left:LN,right:LN},NT={top:NO,bottom:NO,left:NO,right:NO,insideHorizontal:NO,insideVertical:NO};
  const Ce=(ch,w,p={})=>new D.TableCell({width:{size:w,type:D.WidthType.DXA},verticalAlign:D.VerticalAlign.CENTER,columnSpan:p.cs,borders:p.nb?NB:BB,margins:{top:70,bottom:70,left:80,right:80},shading:p.f?{type:D.ShadingType.CLEAR,fill:p.f,color:'auto'}:undefined,children:[].concat(ch)});
  const bytes=Uint8Array.from(atob(LOGO),c=>c.charCodeAt(0));
- const hdr=new D.Header({children:[new D.Table({width:{size:W,type:D.WidthType.DXA},columnWidths:[4000,2600,4000],visuallyRightToLeft:true,borders:NT,rows:[new D.TableRow({children:[
+ const hdr=(ex=[])=>new D.Header({children:[new D.Table({width:{size:W,type:D.WidthType.DXA},columnWidths:[4000,2600,4000],visuallyRightToLeft:true,borders:NT,rows:[new D.TableRow({children:[
   Ce([P(T(o.uniAr,{s:28,b:1,c:NAVY})),P(T(o.facAr,{s:22,b:1,c:'1E8A5A'}))],4000,{nb:1}),
   Ce(P(new D.ImageRun({data:bytes,type:'png',transformation:{width:80,height:78}})),2600,{nb:1}),
   Ce([P(T(o.uniEn,{s:26,b:1,c:NAVY,l:1}),{l:1}),P(T(o.facEn,{s:19,b:1,c:'1E8A5A',l:1}),{l:1})],4000,{nb:1})]})]}),
-  P(T(' ',{s:4}),{bd:{bottom:{style:D.BorderStyle.SINGLE,size:14,color:'E8962B',space:1}}})]});
- const ftr=new D.Footer({children:[P(T(o.phones+'  |  '+o.url+'  |  '+o.addr,{s:17,c:'555555'}),{bd:{top:{style:D.BorderStyle.SINGLE,size:6,color:'B8C0DA',space:4}}}),
+  P(T(' ',{s:4}),{bd:{bottom:{style:D.BorderStyle.SINGLE,size:14,color:'E8962B',space:1}}}),...ex]});
+ const ftr=(ex=[])=>new D.Footer({children:[...ex,P(T(o.phones+'  |  '+o.url+'  |  '+o.addr,{s:17,c:'555555'}),{bd:{top:{style:D.BorderStyle.SINGLE,size:6,color:'B8C0DA',space:4}}}),
   P([T('صفحة ',{s:17}),new D.TextRun({children:[D.PageNumber.CURRENT],font:F,rightToLeft:true,size:17}),T(' من ',{s:17}),new D.TextRun({children:[D.PageNumber.TOTAL_PAGES],font:F,rightToLeft:true,size:17})])]});
- const tb=(w,hd,rows,foot)=>{const R=[];if(hd)R.push(new D.TableRow({tableHeader:true,cantSplit:true,children:hd.map((x,i)=>Ce(P(T(x,{b:1,c:'FFFFFF'})),w[i],{f:NAVY}))}));
-  rows.forEach((v,r)=>R.push(new D.TableRow({cantSplit:true,children:v.map((x,i)=>Ce(P(T(x)),w[i],{f:r%2?'F3F5FB':undefined}))})));
-  (foot||[]).forEach(f=>{let i=0;R.push(new D.TableRow({cantSplit:true,children:f.map(([x,z=1])=>{const ww=w.slice(i,i+z).reduce((a,b)=>a+b,0);i+=z;return Ce(P(T(x,{b:1})),ww,{f:'FBE9CC',cs:z})})}))});
+ /* الملف الكامل: كل جزء قسم مستقل، عناوينه في رأس الصفحة وإمضاءاته في تذييلها */
+ const rep=part==='all';
+ const tb=(w,hd,rows,foot)=>{const R=[],keep=rows.length<=18?rows.length:4,last=(foot||[]).length-1;if(hd)R.push(new D.TableRow({tableHeader:true,cantSplit:true,children:hd.map((x,i)=>Ce(P(T(x,{b:1,c:'000000'})),w[i],{f:'E7E7E7'}))}));
+  rows.forEach((v,r)=>R.push(new D.TableRow({cantSplit:true,children:v.map((x,i)=>Ce(P(T(x),{kn:r>=rows.length-keep&&(r<rows.length-1||last>=0)}),w[i],{f:r%2?'F3F5FB':undefined}))})));
+  (foot||[]).forEach((f,fi)=>{let i=0;R.push(new D.TableRow({cantSplit:true,children:f.map(([x,z=1])=>{const ww=w.slice(i,i+z).reduce((a,b)=>a+b,0);i+=z;return Ce(P(T(x,{b:1}),{kn:fi<last}),ww,{f:'FBE9CC',cs:z})})}))});
   return new D.Table({width:{size:W,type:D.WidthType.DXA},columnWidths:w,visuallyRightToLeft:true,rows:R})};
  const sg=()=>new D.Table({width:{size:W,type:D.WidthType.DXA},columnWidths:[W/2,W/2],visuallyRightToLeft:true,borders:NT,rows:[new D.TableRow({cantSplit:true,children:[[o.s1t,o.s1n],[o.s2t,o.s2n]].map(a=>Ce([P(T(a[0],{b:1,s:24}),{sb:300}),P(T(a[1],{s:24}),{sb:120})],W/2,{nb:1}))})]});
  const sp=()=>P(T(' ',{s:8}));
  const roster=c=>{const t=titles(c),sm=sum(c),C=cols(c,1),sc=C.reduce((a,x)=>a+x.x,0),w=C.map(x=>Math.round(x.x*W/sc));w[1]+=W-w.reduce((a,b)=>a+b,0);
   const vw=(q,r,i)=>q==='#'?i+(+c.start||1):q==='n'?full(r):q==='p'?(r.p===''||r.p==null?'':fmt(r.p)):q==='d'?fmt(r.d):q==='i'?r.i||'':fmt(calc(c,r)[q==='a'?0:1]);
   const foot=[[['الإجمالي',2]].concat(C.slice(2).map(x=>[x.k==='p'?fmt(tot(c.rows,'p')):x.k==='d'?fmt(sm.d):x.k==='i'?c.rows.length+(c.six?' اسم':' مراقب'):x.k==='a'?fmt(sm.a):fmt(sm.n)]))];
-  return[P(T(t[0],{s:28,b:1,c:NAVY}),{sb:120,kn:1}),P(T(t[1],{s:24,b:1}),{sa:200,kn:1}),tb(w,C.map(x=>x.h),c.rows.map((r,i)=>C.map(x=>vw(x.k,r,i))),foot),sp(),sg()]};
+  const data=c.rows.map((r,i)=>C.map(x=>vw(x.k,r,i)));
+  const head=[P(T(t[0],{s:28,b:1,c:NAVY}),{sb:120,kn:1}),P(T(t[1],{s:24,b:1}),{sa:200,kn:1})];
+  const hd=C.map(x=>x.h);
+  if(!rep)return{head,body:[...head,tb(w,hd,data,foot),sp(),sg()]};
+  return{head,body:balance(data,w[1]).flatMap((g,i,a)=>[...(i?[new D.Paragraph({pageBreakBefore:true,children:[]})]:[]),tb(w,hd,g,i===a.length-1?foot:null)])}};
+ /* ارتفاع الصف التقريبي حسب طول الاسم، ثم تقسيم الصفوف على أقل عدد صفحات بالتساوي */
+ const balance=(rows,nw)=>{const per=Math.max(10,Math.floor((nw-160)/110)),H=rows.map(v=>420+(Math.ceil(String(v[1]).length/per||1)-1)*260);
+  const total=H.reduce((a,b)=>a+b,0)+420,n=Math.max(1,Math.ceil(total/9300)),G=Array.from({length:n},()=>[]);let cum=0;
+  rows.forEach((v,i)=>{G[Math.min(n-1,Math.floor((cum+H[i]/2)/(total/n)))].push(v);cum+=H[i]});
+  return G.filter(g=>g.length)};
  const calcPart=()=>{const R=cc(s),w7=[3000,1100,1200,1100,1500,1100,1600],B=[];
+  const ct=()=>'بيان بأعداد الطلاب المقرر عليهم امتحان '+s.exam+' ( '+s.sys+' )';
+  const head=[P(T(ct(),{s:26,b:1,c:NAVY}),{sb:120}),P(T('للعام الجامعى '+s.year,{s:22,b:1}),{sa:160})];
   R.L.forEach((l,li)=>{const lv=k.lv[li];if(!lv.rows.length)return;
-   B.push(P(T('بيان بأعداد الطلاب المقرر عليهم امتحان '+s.exam+' ( '+s.sys+' )',{s:26,b:1,c:NAVY}),{sb:li?300:120,kn:1}),P(T(lv.n+' – للعام الجامعى '+s.year,{s:22,b:1}),{sa:160,kn:1}),
+   if(!rep)B.push(P(T(ct(),{s:26,b:1,c:NAVY}),{sb:li?300:120,kn:1}));
+   B.push(P(T(rep?lv.n:lv.n+' – للعام الجامعى '+s.year,{s:22,b:1}),{sb:rep&&li?300:0,sa:160,kn:1}),
     tb(w7,['القسم','عدد الطلاب','عدد الطلاب باللجنة','عدد اللجان','الملاحظون ( '+k.oc+' لكل لجنة )','عدد المواد','جملة الملاحظة'],lv.rows.map((x,ri)=>[x.g||'',fmt(x.s),fmt(+x.pc||k.pc),l.rows[ri].c,fmt(l.rows[ri].ob),fmt(x.m),fmt(l.rows[ri].t)]),[[['إجمالي '+lv.n,6],[fmt(l.t)]]]))});
   B.push(P(T('احتساب أيام الملاحظة وفقا للضوابط المقررة',{s:26,b:1,c:NAVY}),{sb:400,sa:160,kn:1}),
    tb([7000,3600],['البند','أيام الملاحظة'],k.lv.map((lv,i)=>[lv.n,fmt(R.L[i].t)]),[[['إجمالي أيام الملاحظة لجميع الفرق الدراسية'],[fmt(R.sub)]],[['نسبة '+k.res+'% الاحتياطي'],[fmt(R.res)]],[['الإجمالي بعد الاحتياطي'],[fmt(R.tot)]],[['نسبة '+k.uni+'% نسبة الجامعة'],[fmt(R.uni)]],[[R.man?'نسبة الكلية (حصة يدوية)':'نسبة '+k.fac+'% نسبة الكلية'],[fmt(R.fac)]],[['إجمالي الملاحظة بالكلية'+(k.addUni?' (شامل نسبة الجامعة)':'')],[fmt(R.fin)]]]),
-   P(T(eqText(k,R),{s:24,b:1,c:NAVY}),{sb:200}),sp(),sg());return B};
- const body=[],add=a=>{if(!a.length)return;if(body.length)body.push(new D.Paragraph({children:[new D.PageBreak()]}));body.push(...a)};
+   P(T(eqText(k,R),{s:24,b:1,c:NAVY}),{sb:200}));if(!rep)B.push(sp(),sg());return{head,body:B}};
+ const parts=[],add=x=>parts.push(x);
  if(part==='v'||part==='all'&&s.rows.length)add(roster(s));
  if(part==='6'||part==='all'&&s.s6.length)add(roster(ctx6(s)));
  if(hc&&(part==='c'||(part==='6'||part==='all')&&k.inc))add(calcPart());
- if(!body.length)throw new Error('لا توجد بيانات للتصدير');
- const doc=new D.Document({creator:o.facAr,title:titles(s)[0],styles:{default:{document:{run:{font:F,size:22,rightToLeft:true}}}},sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:2300,bottom:1300,left:650,right:650,header:400,footer:400}}},headers:{default:hdr},footers:{default:ftr},children:body}]});
+ if(!parts.length)throw new Error('لا توجد بيانات للتصدير');
+ const page=()=>({size:{width:11906,height:16838},margin:{top:rep?3200:2300,bottom:rep?3000:1300,left:650,right:650,header:400,footer:400}});
+ const sec=(head,sign,children)=>({properties:{page:page()},headers:{default:hdr(head)},footers:{default:ftr(sign)},children});
+ const sections=rep?parts.map(x=>sec(x.head,[sg(),sp()],x.body))
+  :[sec([],[],parts.flatMap((x,i)=>i?[new D.Paragraph({children:[new D.PageBreak()]}),...x.body]:x.body))];
+ const doc=new D.Document({creator:o.facAr,title:titles(s)[0],styles:{default:{document:{run:{font:F,size:22,rightToLeft:true}}}},sections});
  await dl(fname(s.name+PN[part],s.year,'docx'),await D.Packer.toBlob(doc))}
 
 render();
